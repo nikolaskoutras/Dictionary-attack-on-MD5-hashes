@@ -25,9 +25,33 @@ So we don't "reverse" anything. Instead:
 If it matches → we found the word behind the hash. This works because MD5 is
 **deterministic** (the same word always produces the same hash).
 
-## Usage (current state)
+## Project layout
 
-For now there is the core (`core.py`) with two functions:
+- `core.py` — the logic: `md5_of(word)` and `crack(target_hashes, words)`. Pure functions, no I/O.
+- `main.py` — the runnable program: reads the files, runs the attack, prints the results.
+- `test_core.py` — unit tests for the core logic.
+
+## Usage
+
+Run it from the command line with two files — one with MD5 hashes (one per line),
+one with the wordlist (one word per line):
+
+```bash
+python main.py hashes.txt wordlist.txt
+```
+
+Example output:
+
+```
+5f4dcc3b5aa765d61d8327deb882cf99 -> password
+8621ffdbc5698829397d97767ac13db3 -> dragon
+----------------------------------------
+Matches: 2 / 3
+Words tried: 5
+Time: 0.0001s
+```
+
+Or use the core directly from Python:
 
 ```python
 from core import md5_of, crack
@@ -41,15 +65,18 @@ crack(targets, wordlist)
 # {'5f4dcc3b5aa765d61d8327deb882cf99': 'password'}
 ```
 
-## What's still missing (roadmap)
+## Tests
 
-- [ ] Read the hashes and the wordlist from files
-- [ ] CLI (e.g. `python main.py hashes.txt wordlist.txt`)
-- [ ] Output: hash → word pairs + a summary (match count, runtime)
-- [ ] Tests:
-  - hash of a known word → found
-  - hash not in the wordlist → no match
-  - empty wordlist → no error
+No dependencies — uses Python's built-in `unittest`:
+
+```bash
+python -m unittest
+```
+
+Covers the three required cases:
+- hash of a known word → found
+- hash not in the wordlist → no match
+- empty wordlist → no error
 
 ## Why MD5 is a bad choice for passwords (the security part)
 
